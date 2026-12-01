@@ -9,8 +9,7 @@
 
 - `notes/` — конспекты по теории (математика, ML, DL).
 - `create_neuron/` — первая практика: искусственный нейрон и сеть FeedForward на NumPy.
-- `datasets/` — локальные данные (не коммитятся в Git).
-- `PROGRESS.md` — журнал обучения (что и когда сделано).
+- `datasets/` — список датасетов. 
 
 ## 🎯 Текущие цели
 
@@ -20,7 +19,7 @@
 
 ## 🛠️ Инструменты
 
-- Python 3, Google Colab, Jupyter Notebook.
+- Python 3, Google Colab.
 - NumPy (в процессе освоения).
 - Git / GitHub для версионирования.
 
