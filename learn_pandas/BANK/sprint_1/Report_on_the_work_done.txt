@@ -1,0 +1,137 @@
+ОТЧЕТ ПО ПЕРВОМУ СПРИНТУ:
+1. Датасет скачал 
+# При скачивании датасета была использована команда:
+>> !wget  https://archive.ics.uci.edu/static/public/222/bank+marketing.zip
+# Далее был распакован архив командой:
+>> !unzip -o "BANK/DATA/bank+marketing.zip" -d BANK/unpacked
+# Внутри лежали два архива, их я так же распаковал:
+>> !unzip -o "BANK/unpacked/bank-additional.zip" -d BANK/DATA
+>> !unzip -o "BANK/unpacked/bank.zip" -d BANK/DATA
+# Внутри лежали:
+- bank-additional.csv
+- bank-additional-full.csv
+- bank-additional-names.txt
+- bank.csv
+- bank-full.csv
+- bank-names.txt
+# Выбарал bank-additional-full.csv и bank-full.csv
+2. Создал проект в гугл коллаб
+3. Загрузил данные в два независимх датафрейма:
+>> df1 = pd.read_csv("BANK/DATA/bank-full.csv")
+>> df2 = pd.read_csv("BANK/DATA/bank-additional/bank-additional-full.csv")
+4. Определил количество строк и столбцов в выбранных датасетах:
+>> size_count_df1 = df1.shape
+>> size_count_df2 = df2.shape
+>> print(size_count_df1)
+>> print(size_count_df2)
+# Выыод показал:
+(45211, 1)
+(41188, 1)
+
+#Вывел первые 10 записей df1, но при попытке прочитать данные оказалось что файл не разбил корректно на столбы. Попробуем указать разделитель:
+>> df1 = pd.read_csv("BANK/DATA/bank-full.csv", sep=';')
+>> df2 = pd.read_csv("BANK/DATA/bank-additional/bank-additional-full.csv", sep=';')
+# Теперь выводит красивую таблицу 
+>> df1.head(10)
+Описание фрейма 1:
+Первый столбец - индекс 
+Второй столбец - возраст
+Третий столбец - профессия 
+Четвертый столбец - семейное положение 
+Пятый столбец - образование 
+Шестой столбец - наличие задолженности
+Седьмой столбец - баланс 
+Восьмой столбец - наличие ипотеки 
+Девятый столбец - наличие потребительского кредита 
+Десятый столбец - способ связи с клиентом 
+Одиннадцатый столбец - день последнего контакта с клиентом 
+Двенадцатый столбец - месяц последнего контакта с клиентом
+Тринадцатый столбец - длительность последнего контакта с клиентом в секундах 
+Четырнадцатый столбец - количество контактов с клиентом в текущей компании
+Пятнадцатый столбец - количество дней с последнего контакта с клиентом
+Шестнадцатый столбец - количество контактов с клиентом до этой компании
+Семнадцатый столбец - Итоги прошлой компании
+Восемнадцатый столбец - согласится ли клиент взять кредит в текущей компании
+>> df1.head(10)
+# Там 21 столбец, думаю это расширенная версия, там начало и конец одинаковые, пока оставлю оба датафрейма 
+6. Проверил типы данных столбцов df1 и df2:
+>> print(df1.dtypes)
+age           int64
+job          object
+marital      object
+education    object
+default      object
+balance       int64
+housing      object
+loan         object
+contact      object
+day           int64
+month        object
+duration      int64
+campaign      int64
+pdays         int64
+previous      int64
+poutcome     object
+y            object
+dtype: object
+
+>> print(df2.dtypes)
+age                 int64
+job                object
+marital            object
+education          object
+default            object
+housing            object
+loan               object
+contact            object
+month              object
+day_of_week        object
+duration            int64
+campaign            int64
+pdays               int64
+previous            int64
+poutcome           object
+emp.var.rate      float64
+cons.price.idx    float64
+cons.conf.idx     float64
+euribor3m         float64
+nr.employed       float64
+y                  object
+dtype: object
+
+7. У меня был выбор взять либо метод isna() или isnull(). Прочитал документацию, это функции-дубликаты, но isna() соответствует соглашению об наименовании с NumPy. Беру isna():
+>> df1.isna()
+# Вышла табличка с значениями в полях False и 45211 rows × 17 columns, метод isnull() дал полностью аналогичный результат
+>> df2.isna()
+# Результат аналогичный 
+8. Проверил дубликаты: 
+>> df1.duplicated(subset=None, keep= False)
+# Вышла табличка и там везде False
+>> df2.duplicated(subset=None, keep= False)
+# Результат аналогичный 
+Отчет завершен.
+
+Код-ревью:
+Замечание 1. Ты не выбрал окончательный датасет
+# Выбираю bank-full.csv и оставляю для работы df1.
+Замечание 2. Проверка пропусков выполнена некорректно — необходимо вывести их количество по каждому столбцу и общее количество, отдельно учитывая категориальные значения unknown. 
+# Для того, чтобы определить количество по столбцам используем метод sum():
+>> df1.isna().sum()
+# Вышла таблиичка где по каждому столбцу показывает количество пропусков
+>> df1.isna().sum().sum()
+# Вывод:
+np.int64(0)
+# Не очень информативно, проверю есть ли вообще пропуски:
+>> df1.isna().any().any()
+# Вывод:
+np.False_
+# Вывод кажется значит: в первом случае ноль пропусков, а во втором отсутствие пропусков
+# Про unknow узнаем сейчас:
+>> count_unknow = (df1 == 'unknow').sum()
+>> print(count_unknow[count_unknow]>0)
+# Вышла табличка, но почему-то первый столбец там age, а во второй False
+Замечание 3. Необходимо корректно определить количество полных дубликатов, не путая их с совпадениями отдельных значений в столбцах.
+Исправляю:
+>> df1.duplicated(subset=None, keep= False).sum()
+# Вывод:
+np.int64(0)
